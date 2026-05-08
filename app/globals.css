@@ -54,6 +54,36 @@
   --sidebar-ring: #028090;
 }
 
+.dark {
+  --background: oklch(0.1 0.02 240);
+  --foreground: oklch(0.95 0.01 240);
+  --card: oklch(0.14 0.025 240);
+  --card-foreground: oklch(0.95 0.01 240);
+  --popover: oklch(0.12 0.02 240);
+  --popover-foreground: oklch(0.95 0.01 240);
+  --primary: oklch(0.6 0.12 196);
+  --primary-foreground: oklch(0.1 0.02 240);
+  --secondary: oklch(0.18 0.03 240);
+  --secondary-foreground: oklch(0.9 0.01 240);
+  --muted: oklch(0.18 0.03 240);
+  --muted-foreground: oklch(0.6 0.02 240);
+  --accent: oklch(0.18 0.03 240);
+  --accent-foreground: oklch(0.9 0.01 240);
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(0.97 0 0);
+  --border: oklch(0.22 0.03 240);
+  --input: oklch(0.22 0.03 240);
+  --ring: oklch(0.6 0.12 196);
+  --sidebar: oklch(0.12 0.025 240);
+  --sidebar-foreground: oklch(0.95 0.01 240);
+  --sidebar-primary: oklch(0.6 0.12 196);
+  --sidebar-primary-foreground: oklch(0.1 0.02 240);
+  --sidebar-accent: rgba(255,255,255,0.06);
+  --sidebar-accent-foreground: oklch(0.95 0.01 240);
+  --sidebar-border: rgba(255,255,255,0.08);
+  --sidebar-ring: oklch(0.6 0.12 196);
+}
+
 @theme inline {
   --font-sans: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -172,9 +202,9 @@
 
 /* Scrollbar styling */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #F5F8FF; }
-::-webkit-scrollbar-thumb { background: #C8D4E3; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #028090; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
 /* Hash text glow on valid result */
 .hash-valid { color: #028090; text-shadow: 0 0 8px rgba(2,128,144,0.3); }

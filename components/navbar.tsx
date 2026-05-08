@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, ShieldCheck } from 'lucide-react'
+import { Menu, X, ShieldCheck, Sun, Moon } from 'lucide-react'
+import { useTheme } from 'next-themes'
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -14,7 +15,13 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
+  const { theme, setTheme } = useTheme()
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 10)
@@ -32,19 +39,19 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 bg-white transition-all duration-300 ${
-          scrolled ? 'border-b border-[#C8D4E3] shadow-sm' : ''
+        className={`fixed top-0 left-0 right-0 z-50 bg-background transition-all duration-300 ${
+          scrolled ? 'border-b border-border shadow-sm' : ''
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 bg-[#028090] rounded-lg flex items-center justify-center shadow-sm group-hover:bg-[#1A3A5C] transition-colors duration-200">
-                <ShieldCheck className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-sm group-hover:bg-[#1A3A5C] dark:group-hover:bg-primary/80 transition-colors duration-200">
+                <ShieldCheck className="w-5 h-5 text-primary-foreground" />
               </div>
-              <span className="text-[#1A3A5C] font-bold text-xl tracking-tight">
-                True<span className="text-[#028090]">Stamp</span>
+              <span className="text-[#1A3A5C] dark:text-foreground font-bold text-xl tracking-tight">
+                True<span className="text-primary">Stamp</span>
               </span>
             </Link>
 
@@ -56,49 +63,70 @@ export default function Navbar() {
                   href={link.href}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 relative ${
                     isActive(link.href)
-                      ? 'text-[#028090]'
-                      : 'text-[#4A5568] hover:text-[#1A3A5C] hover:bg-[#F5F8FF]'
+                      ? 'text-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }`}
                 >
                   {link.label}
                   {isActive(link.href) && (
-                    <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#028090] rounded-full" />
+                    <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full" />
                   )}
                 </Link>
               ))}
             </nav>
 
-            {/* CTA Buttons */}
+            {/* CTA Buttons + Theme Toggle */}
             <div className="hidden md:flex items-center gap-3">
+              {/* Theme toggle */}
+              {mounted && (
+                <button
+                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-200"
+                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+              )}
               <Link
                 href="/dashboard/institution"
-                className="px-4 py-2 text-sm font-semibold text-[#1A3A5C] border-2 border-[#1A3A5C] rounded-xl hover:bg-[#1A3A5C] hover:text-white transition-all duration-200"
+                className="px-4 py-2 text-sm font-semibold text-[#1A3A5C] dark:text-foreground border-2 border-[#1A3A5C] dark:border-border rounded-xl hover:bg-[#1A3A5C] dark:hover:bg-muted hover:text-white dark:hover:text-foreground transition-all duration-200"
               >
                 Institution Login
               </Link>
               <Link
                 href="/dashboard/owner"
-                className="px-4 py-2 text-sm font-semibold text-white bg-[#028090] rounded-xl hover:bg-[#1A3A5C] transition-all duration-200 shadow-sm"
+                className="px-4 py-2 text-sm font-semibold text-primary-foreground bg-primary rounded-xl hover:bg-[#1A3A5C] dark:hover:bg-primary/80 transition-all duration-200 shadow-sm"
               >
                 My Documents
               </Link>
             </div>
 
-            {/* Mobile hamburger */}
-            <button
-              className="md:hidden p-2 rounded-lg text-[#1A3A5C] hover:bg-[#F5F8FF] transition-colors"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {/* Mobile: theme toggle + hamburger */}
+            <div className="md:hidden flex items-center gap-1">
+              {mounted && (
+                <button
+                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+              )}
+              <button
+                className="p-2 rounded-lg text-foreground hover:bg-muted transition-colors"
+                onClick={() => setMobileOpen((v) => !v)}
+                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileOpen}
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Mobile Drawer */}
         <div
-          className={`md:hidden bg-white border-t border-[#C8D4E3] overflow-hidden transition-all duration-300 ease-in-out ${
+          className={`md:hidden bg-background border-t border-border overflow-hidden transition-all duration-300 ease-in-out ${
             mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
@@ -109,8 +137,8 @@ export default function Navbar() {
                 href={link.href}
                 className={`block px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                   isActive(link.href)
-                    ? 'text-[#028090] bg-[#F5F8FF] border-l-2 border-[#028090]'
-                    : 'text-[#4A5568] hover:text-[#1A3A5C] hover:bg-[#F5F8FF]'
+                    ? 'text-primary bg-muted border-l-2 border-primary'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 {link.label}
@@ -119,13 +147,13 @@ export default function Navbar() {
             <div className="pt-3 flex flex-col gap-2">
               <Link
                 href="/dashboard/institution"
-                className="w-full text-center px-4 py-3 text-sm font-semibold text-[#1A3A5C] border-2 border-[#1A3A5C] rounded-xl hover:bg-[#1A3A5C] hover:text-white transition-all"
+                className="w-full text-center px-4 py-3 text-sm font-semibold text-[#1A3A5C] dark:text-foreground border-2 border-[#1A3A5C] dark:border-border rounded-xl hover:bg-[#1A3A5C] dark:hover:bg-muted hover:text-white dark:hover:text-foreground transition-all"
               >
                 Institution Login
               </Link>
               <Link
                 href="/dashboard/owner"
-                className="w-full text-center px-4 py-3 text-sm font-semibold text-white bg-[#028090] rounded-xl hover:bg-[#1A3A5C] transition-all"
+                className="w-full text-center px-4 py-3 text-sm font-semibold text-primary-foreground bg-primary rounded-xl hover:bg-[#1A3A5C] dark:hover:bg-primary/80 transition-all"
               >
                 My Documents
               </Link>
