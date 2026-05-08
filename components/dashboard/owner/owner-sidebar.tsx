@@ -18,7 +18,7 @@ interface OwnerSidebarProps {
   setActiveTab: (t: OwnerTab) => void
 }
 
-export default function OwnerSidebar({ activeTab, setActiveTab }: OwnerSidebarProps) {
+export function OwnerSidebar({ activeTab, setActiveTab }: OwnerSidebarProps) {
   return (
     <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-[#1E4976] shrink-0">
       {/* Logo */}
