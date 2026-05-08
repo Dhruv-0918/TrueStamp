@@ -14,6 +14,7 @@ const steps = [
     icon: Search,
     title: 'Verify',
     color: '#1A3A5C',
+    colorDark: '#4A90A4',
     description:
       'Anyone drags and drops a document into TrueStamp. The same SHA-256 algorithm recomputes the hash, which is compared against the blockchain registry in under 3 seconds.',
   },
@@ -29,15 +30,15 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section className="bg-[#F5F8FF] py-20" aria-labelledby="how-it-works-title">
+    <section className="bg-muted py-20" aria-labelledby="how-it-works-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <p className="text-sm font-semibold text-[#028090] uppercase tracking-widest mb-2">
+          <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-2">
             Simple Process
           </p>
           <h2
             id="how-it-works-title"
-            className="text-3xl sm:text-4xl font-bold text-[#1A3A5C] text-balance"
+            className="text-3xl sm:text-4xl font-bold text-foreground text-balance"
           >
             Three Steps to Permanent Trust
           </h2>
@@ -46,7 +47,7 @@ export default function HowItWorks() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           {steps.map((step, idx) => (
             <div key={step.number} className="relative flex flex-col">
-              <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-200 p-6 flex flex-col gap-4 flex-1 h-full">
+              <div className="bg-card rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-200 p-6 flex flex-col gap-4 flex-1 h-full border border-border">
                 {/* Step badge */}
                 <div className="flex items-center gap-3">
                   <span
@@ -63,17 +64,15 @@ export default function HowItWorks() {
                   </div>
                 </div>
 
-                <h3 className="text-xl font-bold text-[#1A3A5C]">{step.title}</h3>
-                <p className="text-sm text-[#4A5568] leading-relaxed flex-1">{step.description}</p>
-
-                {/* Connector line (not on last) */}
+                <h3 className="text-xl font-bold text-foreground">{step.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed flex-1">{step.description}</p>
               </div>
 
               {/* Arrow between cards on desktop */}
               {idx < steps.length - 1 && (
                 <div className="hidden md:flex absolute top-1/2 -right-4 z-10 -translate-y-1/2">
-                  <div className="w-8 h-8 bg-[#EEF2F7] border border-[#C8D4E3] rounded-full flex items-center justify-center shadow-sm">
-                    <ArrowRight className="w-4 h-4 text-[#028090]" />
+                  <div className="w-8 h-8 bg-muted border border-border rounded-full flex items-center justify-center shadow-sm">
+                    <ArrowRight className="w-4 h-4 text-primary" />
                   </div>
                 </div>
               )}

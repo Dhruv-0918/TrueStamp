@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
 import {
   Upload,
@@ -137,10 +137,10 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
             compact ? 'min-h-[180px]' : 'min-h-[260px]'
           } flex flex-col items-center justify-center p-6 text-center ${
             isDragActive
-              ? 'border-[#028090] bg-[#028090]/5 scale-[1.01]'
+              ? 'border-primary bg-primary/5 scale-[1.01]'
               : state !== 'idle'
-              ? 'border-[#C8D4E3] bg-[#F5F8FF] cursor-default'
-              : 'border-[#028090]/40 bg-[#F5F8FF] hover:border-[#028090] hover:bg-[#028090]/5'
+              ? 'border-border bg-muted cursor-default'
+              : 'border-primary/40 bg-muted hover:border-primary hover:bg-primary/5'
           }`}
         >
           <input {...getInputProps()} />
@@ -148,31 +148,31 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
           {state === 'idle' ? (
             <>
               <div
-                className={`${compact ? 'w-12 h-12' : 'w-16 h-16'} bg-[#028090]/10 rounded-2xl flex items-center justify-center mb-4 float-anim`}
+                className={`${compact ? 'w-12 h-12' : 'w-16 h-16'} bg-primary/10 rounded-2xl flex items-center justify-center mb-4 float-anim`}
               >
-                <Upload className={`${compact ? 'w-6 h-6' : 'w-8 h-8'} text-[#028090]`} />
+                <Upload className={`${compact ? 'w-6 h-6' : 'w-8 h-8'} text-primary`} />
               </div>
-              <p className={`font-semibold text-[#1A3A5C] ${compact ? 'text-sm' : 'text-base'}`}>
+              <p className={`font-semibold text-foreground ${compact ? 'text-sm' : 'text-base'}`}>
                 {isDragActive ? 'Release to verify' : 'Drop any document here to verify instantly'}
               </p>
               {!compact && (
-                <p className="text-sm text-[#4A5568] mt-1">
-                  or <span className="text-[#028090] underline underline-offset-2">click to browse</span>
+                <p className="text-sm text-muted-foreground mt-1">
+                  or <span className="text-primary underline underline-offset-2">click to browse</span>
                 </p>
               )}
-              <p className="text-xs text-[#4A5568]/70 mt-3">
+              <p className="text-xs text-muted-foreground/70 mt-3">
                 Supports PDF, PNG, JPG, DOCX, and any file type
               </p>
             </>
           ) : (
             <>
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 bg-[#F5F8FF] rounded-xl flex items-center justify-center border border-[#C8D4E3]">
-                  <FileText className="w-5 h-5 text-[#028090]" />
+                <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center border border-border">
+                  <FileText className="w-5 h-5 text-primary" />
                 </div>
                 <div className="text-left">
-                  <p className="text-sm font-semibold text-[#1A3A5C] truncate max-w-[200px]">{file?.name}</p>
-                  <p className="text-xs text-[#4A5568]">
+                  <p className="text-sm font-semibold text-foreground truncate max-w-[200px]">{file?.name}</p>
+                  <p className="text-xs text-muted-foreground">
                     {file ? (file.size / 1024).toFixed(1) + ' KB' : ''}
                   </p>
                 </div>
@@ -190,21 +190,21 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
                           isDone
                             ? 'bg-[#0A7A4B] step-check'
                             : isActive
-                            ? 'bg-[#028090]'
-                            : 'bg-[#EEF2F7] border border-[#C8D4E3]'
+                            ? 'bg-primary'
+                            : 'bg-muted border border-border'
                         }`}
                       >
                         {isDone ? (
                           <CheckCircle2 className="w-4 h-4 text-white" />
                         ) : isActive ? (
-                          <Loader2 className="w-3 h-3 text-white animate-spin" />
+                          <Loader2 className="w-3 h-3 text-primary-foreground animate-spin" />
                         ) : (
-                          <span className="w-2 h-2 rounded-full bg-[#C8D4E3]" />
+                          <span className="w-2 h-2 rounded-full bg-border" />
                         )}
                       </div>
                       <p
                         className={`text-xs font-medium ${
-                          isDone ? 'text-[#0A7A4B]' : isActive ? 'text-[#028090]' : 'text-[#4A5568]/50'
+                          isDone ? 'text-[#0A7A4B]' : isActive ? 'text-primary' : 'text-muted-foreground/50'
                         }`}
                       >
                         {step.label}
@@ -216,8 +216,8 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
 
               {/* Hash preview while hashing */}
               {hashPreview && (
-                <div className="mt-4 w-full max-w-sm bg-[#1A3A5C]/5 rounded-lg px-3 py-2 overflow-hidden">
-                  <p className="text-[10px] text-[#028090] font-mono break-all leading-relaxed">
+                <div className="mt-4 w-full max-w-sm bg-[#1A3A5C]/5 dark:bg-secondary rounded-lg px-3 py-2 overflow-hidden">
+                  <p className="text-[10px] text-primary font-mono break-all leading-relaxed">
                     {hashPreview}
                   </p>
                 </div>
@@ -231,12 +231,12 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
       {result && (
         <div className="slide-up">
           {result.type === 'VALID' && result.record && (
-            <div className="rounded-2xl border-l-4 border-[#0A7A4B] bg-white valid-glow overflow-hidden">
+            <div className="rounded-2xl border-l-4 border-[#0A7A4B] bg-card valid-glow overflow-hidden">
               <div className="px-6 py-4 bg-[#0A7A4B]/5 flex items-center gap-3 border-b border-[#0A7A4B]/20">
                 <CheckCircle2 className="w-6 h-6 text-[#0A7A4B] shrink-0" />
                 <div>
                   <p className="font-bold text-[#0A7A4B] text-base">Document Verified — Authentic</p>
-                  <p className="text-xs text-[#4A5568]">Blockchain record found on Polygon</p>
+                  <p className="text-xs text-muted-foreground">Blockchain record found on Polygon</p>
                 </div>
                 <span className="ml-auto px-3 py-1 bg-[#0A7A4B] text-white text-xs font-bold rounded-full">
                   VALID
@@ -252,27 +252,27 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
                   { label: 'Blockchain Network', value: 'Polygon (Mumbai Testnet)' },
                 ].map((row) => (
                   <div key={row.label}>
-                    <p className="text-[#4A5568] text-xs mb-0.5">{row.label}</p>
-                    <p className={`font-semibold text-[#1A3A5C] break-all ${row.mono ? 'font-mono text-xs' : ''}`}>
+                    <p className="text-muted-foreground text-xs mb-0.5">{row.label}</p>
+                    <p className={`font-semibold text-foreground break-all ${row.mono ? 'font-mono text-xs' : ''}`}>
                       {row.value}
                     </p>
                   </div>
                 ))}
                 <div className="col-span-full">
-                  <p className="text-[#4A5568] text-xs mb-1">Document Hash (SHA-256)</p>
-                  <div className="flex items-center gap-2 bg-[#1A3A5C] rounded-xl px-4 py-2.5">
-                    <p className="font-mono text-[10px] text-[#028090] break-all flex-1 leading-relaxed">
+                  <p className="text-muted-foreground text-xs mb-1">Document Hash (SHA-256)</p>
+                  <div className="flex items-center gap-2 bg-[#1A3A5C] dark:bg-secondary rounded-xl px-4 py-2.5">
+                    <p className="font-mono text-[10px] text-primary break-all flex-1 leading-relaxed">
                       {result.hash}
                     </p>
                     <button
                       onClick={copyHash}
-                      className="shrink-0 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                      className="shrink-0 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white dark:text-foreground transition-colors"
                       title="Copy hash"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  {copied && <p className="text-xs text-[#0A7A4B] mt-1">✓ Copied to clipboard</p>}
+                  {copied && <p className="text-xs text-[#0A7A4B] mt-1">Copied to clipboard</p>}
                 </div>
               </div>
               <div className="px-6 pb-4 flex gap-3 flex-wrap">
@@ -280,14 +280,14 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
                   href={`https://mumbai.polygonscan.com/tx/${result.record.txHash}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#028090] border border-[#028090] rounded-xl hover:bg-[#028090] hover:text-white transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-primary border border-primary rounded-xl hover:bg-primary hover:text-primary-foreground transition-all"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   View on Polygonscan
                 </a>
                 <button
                   onClick={reset}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#4A5568] border border-[#C8D4E3] rounded-xl hover:bg-[#F5F8FF] transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Verify Another
@@ -297,36 +297,36 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
           )}
 
           {result.type === 'TAMPERED' && (
-            <div className="rounded-2xl border-l-4 border-[#CC2200] bg-white shadow-lg overflow-hidden">
-              <div className="px-6 py-4 bg-[#CC2200]/5 flex items-center gap-3 border-b border-[#CC2200]/20">
-                <XCircle className="w-6 h-6 text-[#CC2200] shrink-0" />
+            <div className="rounded-2xl border-l-4 border-destructive bg-card shadow-lg overflow-hidden">
+              <div className="px-6 py-4 bg-destructive/5 flex items-center gap-3 border-b border-destructive/20">
+                <XCircle className="w-6 h-6 text-destructive shrink-0" />
                 <div>
-                  <p className="font-bold text-[#CC2200] text-base">Document Not Authentic — Tampered</p>
-                  <p className="text-xs text-[#4A5568]">This document has been revoked or modified</p>
+                  <p className="font-bold text-destructive text-base">Document Not Authentic — Tampered</p>
+                  <p className="text-xs text-muted-foreground">This document has been revoked or modified</p>
                 </div>
-                <span className="ml-auto px-3 py-1 bg-[#CC2200] text-white text-xs font-bold rounded-full">
+                <span className="ml-auto px-3 py-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full">
                   TAMPERED
                 </span>
               </div>
               <div className="px-6 py-4 space-y-3 text-sm">
-                <p className="text-[#4A5568] leading-relaxed">
+                <p className="text-muted-foreground leading-relaxed">
                   The SHA-256 hash of this document matches a revoked record on the blockchain.
                   This document was modified or revoked after issuance and cannot be considered authentic.
                 </p>
                 <div>
-                  <p className="text-xs text-[#4A5568] mb-1">Computed Hash</p>
-                  <p className="font-mono text-xs text-[#CC2200] bg-[#CC2200]/5 rounded-lg px-3 py-2 break-all">
+                  <p className="text-xs text-muted-foreground mb-1">Computed Hash</p>
+                  <p className="font-mono text-xs text-destructive bg-destructive/5 rounded-lg px-3 py-2 break-all">
                     {result.hash}
                   </p>
                 </div>
               </div>
               <div className="px-6 pb-4 flex gap-3">
-                <button className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#CC2200] border border-[#CC2200] rounded-xl hover:bg-[#CC2200] hover:text-white transition-all">
+                <button className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-destructive border border-destructive rounded-xl hover:bg-destructive hover:text-destructive-foreground transition-all">
                   Report Suspicious Document
                 </button>
                 <button
                   onClick={reset}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#4A5568] border border-[#C8D4E3] rounded-xl hover:bg-[#F5F8FF] transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Verify Another
@@ -336,24 +336,24 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
           )}
 
           {result.type === 'NOT_FOUND' && (
-            <div className="rounded-2xl border-l-4 border-[#B45309] bg-white shadow-lg overflow-hidden">
+            <div className="rounded-2xl border-l-4 border-[#B45309] bg-card shadow-lg overflow-hidden">
               <div className="px-6 py-4 bg-[#B45309]/5 flex items-center gap-3 border-b border-[#B45309]/20">
                 <AlertTriangle className="w-6 h-6 text-[#B45309] shrink-0" />
                 <div>
                   <p className="font-bold text-[#B45309] text-base">Document Not Registered</p>
-                  <p className="text-xs text-[#4A5568]">No blockchain record found</p>
+                  <p className="text-xs text-muted-foreground">No blockchain record found</p>
                 </div>
                 <span className="ml-auto px-3 py-1 bg-[#B45309] text-white text-xs font-bold rounded-full">
                   NOT FOUND
                 </span>
               </div>
               <div className="px-6 py-4 space-y-3 text-sm">
-                <p className="text-[#4A5568] leading-relaxed">
+                <p className="text-muted-foreground leading-relaxed">
                   No blockchain record found for this document. It may be unregistered, issued by an
                   unauthorized party, or entirely forged. Contact the issuing institution to verify.
                 </p>
                 <div>
-                  <p className="text-xs text-[#4A5568] mb-1">Computed Hash</p>
+                  <p className="text-xs text-muted-foreground mb-1">Computed Hash</p>
                   <p className="font-mono text-xs text-[#B45309] bg-[#B45309]/5 rounded-lg px-3 py-2 break-all">
                     {result.hash}
                   </p>
@@ -362,7 +362,7 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
               <div className="px-6 pb-4">
                 <button
                   onClick={reset}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#4A5568] border border-[#C8D4E3] rounded-xl hover:bg-[#F5F8FF] transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Verify Another Document

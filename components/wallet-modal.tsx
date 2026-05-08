@@ -36,27 +36,27 @@ export default function WalletModal({ open, onClose, onConfirm, action, details 
       onClick={handleClose}
     >
       <div
-        className="bg-white rounded-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-md mx-0 sm:mx-4 overflow-hidden"
+        className="bg-card rounded-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-md mx-0 sm:mx-4 overflow-hidden border border-border"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Confirm Blockchain Transaction"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#C8D4E3]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#F5F8FF] rounded-xl flex items-center justify-center">
-              <Wallet className="w-5 h-5 text-[#028090]" />
+            <div className="w-9 h-9 bg-muted rounded-xl flex items-center justify-center">
+              <Wallet className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h2 className="font-bold text-[#1A3A5C] text-base">Confirm Transaction</h2>
-              <p className="text-xs text-[#4A5568]">Polygon Mumbai Testnet</p>
+              <h2 className="font-bold text-foreground text-base">Confirm Transaction</h2>
+              <p className="text-xs text-muted-foreground">Polygon Mumbai Testnet</p>
             </div>
           </div>
           {state === 'idle' && (
             <button
               onClick={handleClose}
-              className="p-2 rounded-lg hover:bg-[#F5F8FF] text-[#4A5568] transition-colors"
+              className="p-2 rounded-lg hover:bg-muted text-muted-foreground transition-colors"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -72,45 +72,45 @@ export default function WalletModal({ open, onClose, onConfirm, action, details 
                 <CheckCircle2 className="w-8 h-8 text-[#0A7A4B]" />
               </div>
               <p className="font-semibold text-[#0A7A4B] text-lg">Transaction Confirmed!</p>
-              <p className="text-sm text-[#4A5568] text-center">
+              <p className="text-sm text-muted-foreground text-center">
                 Your transaction has been submitted to the Polygon blockchain.
               </p>
             </div>
           ) : state === 'processing' ? (
             <div className="flex flex-col items-center gap-3 py-4">
-              <Loader2 className="w-10 h-10 text-[#028090] animate-spin" />
-              <p className="font-semibold text-[#1A3A5C]">Processing Transaction...</p>
-              <p className="text-sm text-[#4A5568] text-center">
+              <Loader2 className="w-10 h-10 text-primary animate-spin" />
+              <p className="font-semibold text-foreground">Processing Transaction...</p>
+              <p className="text-sm text-muted-foreground text-center">
                 Submitting to Polygon blockchain. Please wait.
               </p>
             </div>
           ) : (
             <>
-              <div className="bg-[#F5F8FF] rounded-xl p-4 space-y-3">
+              <div className="bg-muted rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#4A5568]">Action</span>
-                  <span className="font-semibold text-[#1A3A5C]">{action}</span>
+                  <span className="text-muted-foreground">Action</span>
+                  <span className="font-semibold text-foreground">{action}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#4A5568]">Network</span>
-                  <span className="font-semibold text-[#028090]">Polygon Mumbai</span>
+                  <span className="text-muted-foreground">Network</span>
+                  <span className="font-semibold text-primary">Polygon Mumbai</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#4A5568]">Estimated Gas</span>
-                  <span className="font-semibold text-[#1A3A5C]">~&#8377;0.80</span>
+                  <span className="text-muted-foreground">Estimated Gas</span>
+                  <span className="font-semibold text-foreground">~&#8377;0.80</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#4A5568]">Your Wallet</span>
-                  <span className="font-mono text-xs font-semibold text-[#1A3A5C]">0x1A3B...5C2F</span>
+                  <span className="text-muted-foreground">Your Wallet</span>
+                  <span className="font-mono text-xs font-semibold text-foreground">0x1A3B...5C2F</span>
                 </div>
                 {details.map((d) => (
                   <div key={d.label} className="flex items-start justify-between text-sm gap-2">
-                    <span className="text-[#4A5568] shrink-0">{d.label}</span>
-                    <span className="font-medium text-[#1A3A5C] text-right break-all">{d.value}</span>
+                    <span className="text-muted-foreground shrink-0">{d.label}</span>
+                    <span className="font-medium text-foreground text-right break-all">{d.value}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-[#4A5568] text-center">
+              <p className="text-xs text-muted-foreground text-center">
                 This action will be permanently recorded on the blockchain and cannot be undone.
               </p>
             </>
@@ -122,13 +122,13 @@ export default function WalletModal({ open, onClose, onConfirm, action, details 
           <div className="px-6 pb-6 flex gap-3">
             <button
               onClick={handleClose}
-              className="flex-1 px-4 py-3 text-sm font-semibold text-[#4A5568] border border-[#C8D4E3] rounded-xl hover:bg-[#F5F8FF] transition-all"
+              className="flex-1 px-4 py-3 text-sm font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirm}
-              className="flex-1 px-4 py-3 text-sm font-semibold text-white bg-[#028090] rounded-xl hover:bg-[#1A3A5C] transition-all shadow-sm"
+              className="flex-1 px-4 py-3 text-sm font-semibold text-primary-foreground bg-primary rounded-xl hover:bg-primary/90 transition-all shadow-sm"
             >
               Sign &amp; Confirm
             </button>
