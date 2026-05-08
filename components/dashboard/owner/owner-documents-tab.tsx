@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { mockOwnerDocuments, type OwnerDocument } from '@/lib/mock-data'
+import { ownerDocuments, type OwnerDocument } from '@/lib/mock-data'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,15 +22,15 @@ import {
 } from 'lucide-react'
 
 export function OwnerDocumentsTab() {
-  const [documents] = useState<OwnerDocument[]>(mockOwnerDocuments)
+  const [documents] = useState<OwnerDocument[]>(ownerDocuments)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDoc, setSelectedDoc] = useState<OwnerDocument | null>(null)
   const [copiedHash, setCopiedHash] = useState<string | null>(null)
 
   const filteredDocs = documents.filter(doc =>
     doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.issuer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.type.toLowerCase().includes(searchQuery.toLowerCase())
+    doc.issuedBy.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    doc.docType.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   const copyToClipboard = (hash: string) => {
@@ -41,9 +41,9 @@ export function OwnerDocumentsTab() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'valid': return 'bg-success/10 text-success border-success/20'
-      case 'expired': return 'bg-destructive/10 text-destructive border-destructive/20'
-      case 'revoked': return 'bg-warning/10 text-warning border-warning/20'
+      case 'VALID': return 'bg-success/10 text-success border-success/20'
+      case 'EXPIRED': return 'bg-destructive/10 text-destructive border-destructive/20'
+      case 'REVOKED': return 'bg-warning/10 text-warning border-warning/20'
       default: return 'bg-muted text-muted-foreground'
     }
   }
@@ -104,11 +104,11 @@ export function OwnerDocumentsTab() {
                 <CardContent className="space-y-3">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Building2 className="h-4 w-4" />
-                    <span className="truncate">{doc.issuer}</span>
+                    <span className="truncate">{doc.issuedBy}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="h-4 w-4" />
-                    <span>Issued: {new Date(doc.issuedAt).toLocaleDateString()}</span>
+                    <span>Issued: {doc.issuedOn}</span>
                   </div>
                   <div className="pt-3 border-t border-border flex items-center justify-between">
                     <span className="text-xs text-muted-foreground font-mono truncate max-w-[120px]">
@@ -177,7 +177,7 @@ export function OwnerDocumentsTab() {
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold text-foreground">{selectedDoc.title}</h2>
-                    <p className="text-muted-foreground">{selectedDoc.type}</p>
+                    <p className="text-muted-foreground">{selectedDoc.docType}</p>
                   </div>
                 </div>
                 <Badge className={getStatusColor(selectedDoc.status)}>
@@ -210,19 +210,19 @@ export function OwnerDocumentsTab() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <p className="text-xs text-muted-foreground mb-1">Issuing Institution</p>
-                    <p className="text-sm font-medium text-foreground">{selectedDoc.issuer}</p>
+                    <p className="text-sm font-medium text-foreground">{selectedDoc.issuedBy}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground mb-1">Issue Date</p>
                     <p className="text-sm font-medium text-foreground">
-                      {new Date(selectedDoc.issuedAt).toLocaleDateString()}
+                      {selectedDoc.issuedOn}
                     </p>
                   </div>
-                  {selectedDoc.expiresAt && (
+                  {selectedDoc.expiresOn && (
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">Expiry Date</p>
                       <p className="text-sm font-medium text-foreground">
-                        {new Date(selectedDoc.expiresAt).toLocaleDateString()}
+                        {selectedDoc.expiresOn}
                       </p>
                     </div>
                   )}
