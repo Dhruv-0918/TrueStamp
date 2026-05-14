@@ -11,9 +11,9 @@ export const metadata = {
 export default function VerifyPage() {
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#F5F8FF]">
+      <div className="min-h-screen bg-background">
         <Navbar />
-        <main>
+        <main className="pt-20">
           <VerifyPageContent />
         </main>
         <Footer />
@@ -21,3 +21,4 @@ export default function VerifyPage() {
     </ToastProvider>
   )
 }
+

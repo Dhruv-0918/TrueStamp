@@ -2,10 +2,15 @@
 
 import { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload, FileText, Loader2 } from 'lucide-react'
+import { Upload, FileText, Loader2, ShieldCheck, CheckCircle2, ArrowRight, RotateCcw, Plus, Info } from 'lucide-react'
 import { computeSHA256, simulateRegistration } from '@/lib/mock-data'
 import WalletModal from '@/components/wallet-modal'
 import { useToast } from '@/components/toast-provider'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { motion, AnimatePresence } from 'framer-motion'
+import { cn } from '@/lib/utils'
 
 const docTypes = [
   'Degree Certificate', 'Marksheet', 'Medical License', 'Court Order',
@@ -71,203 +76,223 @@ export default function RegisterTab() {
 
   if (registered) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 gap-6 page-enter">
-        <div className="w-20 h-20 bg-[#0A7A4B]/10 rounded-full flex items-center justify-center">
-          <div className="w-12 h-12 bg-[#0A7A4B] rounded-full flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
-              <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="flex flex-col items-center justify-center py-16 gap-10 max-w-2xl mx-auto"
+      >
+        <div className="relative">
+          <div className="w-24 h-24 bg-green-500/10 rounded-[2rem] flex items-center justify-center shadow-xl">
+            <CheckCircle2 className="w-12 h-12 text-green-500" />
+          </div>
+          <motion.div 
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: "spring" }}
+            className="absolute -top-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg border-2 border-background"
+          >
+            <ShieldCheck className="w-4 h-4 text-white" />
+          </motion.div>
+        </div>
+
+        <div className="text-center space-y-2">
+          <h2 className="text-4xl font-black text-foreground tracking-tight">Registration Success</h2>
+          <p className="text-muted-foreground font-medium text-lg">Your document is now permanently anchored on Polygon.</p>
+        </div>
+
+        <div className="w-full bg-card border border-border/50 rounded-[2.5rem] p-8 shadow-2xl space-y-6">
+          <div className="space-y-1">
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Document ID</p>
+            <p className="text-2xl font-black text-primary font-mono tracking-tighter">{registered.docId}</p>
+          </div>
+          <div className="space-y-1">
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Transaction Hash</p>
+            <p className="text-[11px] font-mono text-muted-foreground break-all bg-muted/30 p-4 rounded-2xl border border-border/50">{registered.txHash}</p>
           </div>
         </div>
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-[#1A3A5C]">Document Registered!</h2>
-          <p className="text-[#4A5568] mt-1">Successfully recorded on the Polygon blockchain.</p>
-        </div>
-        <div className="bg-[#F5F8FF] rounded-2xl px-8 py-5 text-center space-y-2 border border-[#C8D4E3]">
-          <p className="text-sm text-[#4A5568]">Document ID</p>
-          <p className="text-xl font-bold text-[#028090] font-mono">{registered.docId}</p>
-          <p className="text-[10px] font-mono text-[#4A5568] break-all">{registered.txHash}</p>
-        </div>
-        <div className="flex gap-3">
-          <button
+
+        <div className="flex flex-col sm:flex-row gap-4 w-full">
+          <Button
             onClick={() => { setRegistered(null); setFile(null); setHash(''); setHashPreview('') }}
-            className="px-6 py-3 text-sm font-semibold text-[#028090] border border-[#028090] rounded-xl hover:bg-[#028090] hover:text-white transition-all"
+            variant="outline"
+            className="flex-1 h-14 rounded-2xl font-black text-lg group"
           >
+            <RotateCcw className="w-5 h-5 mr-2 group-hover:rotate-180 transition-transform duration-500" />
             Register Another
-          </button>
-          <button className="px-6 py-3 text-sm font-semibold text-white bg-[#1A3A5C] rounded-xl hover:bg-[#028090] transition-all">
-            View in My Documents
-          </button>
+          </Button>
+          <Button className="flex-1 h-14 rounded-2xl font-black text-lg shadow-xl shadow-primary/20">
+            View in Dashboard
+            <ArrowRight className="w-5 h-5 ml-2" />
+          </Button>
         </div>
-      </div>
+      </motion.div>
     )
   }
 
   return (
-    <div className="page-enter">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#1A3A5C]">Register Document</h1>
-        <p className="text-sm text-[#4A5568] mt-1">
-          Permanently record a document hash on the Polygon blockchain.
+    <div className="space-y-10 animate-scale-in">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-primary font-bold">
+          <Plus className="w-4 h-4" />
+          <span className="text-xs uppercase tracking-[0.2em]">New Registration</span>
+        </div>
+        <h1 className="text-4xl font-black text-foreground tracking-tight">
+          Issue <span className="text-primary">Credentials</span>
+        </h1>
+        <p className="text-muted-foreground font-medium">
+          Securely anchor document hashes to the blockchain for instant global verification.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left — Document Upload */}
-        <div className="space-y-4">
-          <div className="bg-white rounded-2xl shadow-lg p-6">
-            <h2 className="text-base font-bold text-[#1A3A5C] mb-4">Document Upload</h2>
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-card rounded-[2.5rem] border border-border/50 p-8 shadow-xl">
+            <h2 className="text-xl font-black text-foreground mb-6 uppercase tracking-wider">Document Artifact</h2>
 
             {/* Drop zone */}
             <div
               {...getRootProps()}
-              className={`min-h-[180px] rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-6 cursor-pointer transition-all ${
-                isDragActive
-                  ? 'border-[#028090] bg-[#028090]/5'
-                  : file
-                  ? 'border-[#0A7A4B] bg-[#0A7A4B]/5'
-                  : 'border-[#C8D4E3] bg-[#F5F8FF] hover:border-[#028090]'
-              }`}
+              className={cn(
+                "min-h-[300px] rounded-[2rem] border-2 border-dashed transition-all duration-300 flex flex-col items-center justify-center p-8 cursor-pointer",
+                isDragActive ? "border-primary bg-primary/5" : 
+                file ? "border-green-500/50 bg-green-500/5" : 
+                "border-border/50 bg-muted/20 hover:border-primary/50"
+              )}
             >
               <input {...getInputProps()} />
               {hashing ? (
-                <div className="flex flex-col items-center gap-2">
-                  <Loader2 className="w-8 h-8 text-[#028090] animate-spin" />
-                  <p className="text-sm text-[#4A5568]">Computing hash…</p>
+                <div className="flex flex-col items-center gap-4">
+                  <Loader2 className="w-12 h-12 text-primary animate-spin" />
+                  <p className="text-sm font-black text-primary uppercase tracking-widest">Computing SHA-256...</p>
                 </div>
               ) : file ? (
-                <div className="flex flex-col items-center gap-2 text-center">
-                  <div className="w-12 h-12 bg-[#0A7A4B]/10 rounded-xl flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-[#0A7A4B]" />
+                <div className="flex flex-col items-center gap-6 text-center">
+                  <div className="w-20 h-20 bg-green-500/10 rounded-3xl flex items-center justify-center shadow-lg">
+                    <FileText className="w-10 h-10 text-green-600" />
                   </div>
-                  <p className="font-semibold text-[#1A3A5C] text-sm">{file.name}</p>
-                  <p className="text-xs text-[#4A5568]">{(file.size / 1024).toFixed(1)} KB</p>
-                  <p className="text-xs text-[#028090]">Click to change file</p>
+                  <div>
+                    <p className="font-black text-foreground text-lg truncate max-w-[250px]">{file.name}</p>
+                    <p className="text-xs font-bold text-muted-foreground mt-1 uppercase tracking-widest">{(file.size / 1024).toFixed(1)} KB</p>
+                  </div>
+                  <Button variant="ghost" size="sm" className="rounded-xl text-primary font-black uppercase tracking-widest">Change File</Button>
                 </div>
               ) : (
-                <div className="flex flex-col items-center gap-2 text-center">
-                  <Upload className="w-8 h-8 text-[#028090]" />
-                  <p className="font-semibold text-[#1A3A5C] text-sm">
-                    {isDragActive ? 'Release to upload' : 'Drag & drop or click to browse'}
-                  </p>
-                  <p className="text-xs text-[#4A5568]">Any file type supported</p>
+                <div className="flex flex-col items-center gap-6 text-center">
+                  <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Upload className="w-10 h-10 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-black text-foreground text-lg">Drop Document Here</p>
+                    <p className="text-sm font-medium text-muted-foreground mt-2 px-4">PDF, PNG, or JPG up to 10MB. File never leaves your device.</p>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Hash display */}
-            {(hashPreview || hashing) && (
-              <div className="mt-4 bg-[#1A3A5C] rounded-xl px-4 py-3">
-                <p className="text-[10px] text-[#028090] font-semibold mb-1 uppercase tracking-wide">SHA-256</p>
-                <p className="font-mono text-[10px] text-white/80 break-all leading-relaxed">
-                  {hashPreview || '...computing...'}
+            {hashPreview && (
+              <div className="mt-8 bg-muted/50 p-5 rounded-2xl border border-border/50 overflow-hidden">
+                <p className="text-[10px] font-black text-primary mb-2 uppercase tracking-[0.2em]">Cryptographic Fingerprint</p>
+                <p className="font-mono text-[11px] break-all leading-relaxed text-muted-foreground/80">
+                  {hashPreview}
+                  <span className="inline-block w-1.5 h-3 bg-primary animate-pulse ml-1" />
                 </p>
               </div>
             )}
           </div>
+
+          <div className="bg-primary/5 border border-primary/10 rounded-2xl p-6 flex gap-4">
+            <Info className="w-6 h-6 text-primary shrink-0" />
+            <p className="text-xs font-medium text-primary/80 leading-relaxed">
+              TrueStamp computes the hash locally. The original document is not uploaded to our servers, ensuring total privacy and GDPR compliance.
+            </p>
+          </div>
         </div>
 
-        {/* Right — Metadata */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#1A3A5C]">Document Metadata</h2>
+        {/* Right — Metadata Form */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="bg-card rounded-[2.5rem] border border-border/50 p-8 shadow-xl">
+            <h2 className="text-xl font-black text-foreground mb-8 uppercase tracking-wider">Document Metadata</h2>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div className="space-y-3">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Owner Wallet Address</Label>
+                <Input
+                  placeholder="0x..."
+                  value={form.ownerWallet}
+                  onChange={(e) => setForm({ ...form, ownerWallet: e.target.value })}
+                  className="h-12 rounded-xl bg-muted/30 border-border/50 font-bold"
+                />
+              </div>
+              <div className="space-y-3">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Owner Full Name</Label>
+                <Input
+                  placeholder="John Doe"
+                  value={form.ownerName}
+                  onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
+                  className="h-12 rounded-xl bg-muted/30 border-border/50 font-bold"
+                />
+              </div>
+              <div className="space-y-3">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Document Type</Label>
+                <select
+                  value={form.docType}
+                  onChange={(e) => setForm({ ...form, docType: e.target.value })}
+                  className="w-full h-12 rounded-xl bg-muted/30 border-border/50 font-bold px-3 outline-none focus:ring-2 ring-primary/20 appearance-none"
+                >
+                  <option value="">Select Type</option>
+                  {docTypes.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div className="space-y-3">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Issuing Department</Label>
+                <Input
+                  placeholder="e.g. Registrar Office"
+                  value={form.department}
+                  onChange={(e) => setForm({ ...form, department: e.target.value })}
+                  className="h-12 rounded-xl bg-muted/30 border-border/50 font-bold"
+                />
+              </div>
+              <div className="space-y-3">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Issue Date</Label>
+                <Input
+                  type="date"
+                  value={form.issueDate}
+                  onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
+                  className="h-12 rounded-xl bg-muted/30 border-border/50 font-bold"
+                />
+              </div>
+              <div className="space-y-3">
+                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Expiry Date (Optional)</Label>
+                <Input
+                  type="date"
+                  value={form.expiryDate}
+                  onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
+                  className="h-12 rounded-xl bg-muted/30 border-border/50 font-bold"
+                />
+              </div>
+            </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">
-              Owner Wallet Address
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="0x..."
-                value={form.ownerWallet}
-                onChange={(e) => setForm({ ...form, ownerWallet: e.target.value })}
-                className="flex-1 border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none font-mono"
+            <div className="mt-8 space-y-3">
+              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Internal Notes</Label>
+              <textarea
+                placeholder="Internal reference or metadata..."
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                className="w-full min-h-[100px] rounded-xl bg-muted/30 border-border/50 font-bold p-4 outline-none focus:ring-2 ring-primary/20 resize-none"
               />
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, ownerWallet: '0x7E9A...2D1C' })}
-                className="px-3 py-2.5 text-xs font-semibold text-[#028090] border border-[#028090] rounded-xl hover:bg-[#028090] hover:text-white transition-all whitespace-nowrap"
+            </div>
+
+            <div className="mt-10">
+              <Button
+                type="submit"
+                disabled={!file || !hash}
+                className="w-full h-16 rounded-2xl font-black text-xl shadow-xl shadow-primary/20"
               >
-                Paste
-              </button>
+                Sign & Register on Polygon
+              </Button>
             </div>
           </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">Owner Full Name</label>
-            <input
-              type="text"
-              placeholder="Riya Sharma"
-              value={form.ownerName}
-              onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-              className="w-full border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">Document Type</label>
-            <select
-              value={form.docType}
-              onChange={(e) => setForm({ ...form, docType: e.target.value })}
-              className="w-full border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none"
-            >
-              <option value="">Select type…</option>
-              {docTypes.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">Department</label>
-            <input
-              type="text"
-              placeholder="School of Engineering"
-              value={form.department}
-              onChange={(e) => setForm({ ...form, department: e.target.value })}
-              className="w-full border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">Issue Date</label>
-              <input
-                type="date"
-                value={form.issueDate}
-                onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
-                className="w-full border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">
-                Expiry Date <span className="text-[#4A5568]/50">(optional)</span>
-              </label>
-              <input
-                type="date"
-                value={form.expiryDate}
-                onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                className="w-full border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#4A5568] mb-1.5">Additional Notes</label>
-            <textarea
-              rows={3}
-              placeholder="Any additional information…"
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full border border-[#C8D4E3] rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FF] focus:ring-2 focus:ring-[#028090] focus:border-transparent outline-none resize-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={!file || !hash}
-            className="w-full px-4 py-3 text-sm font-semibold text-white bg-[#028090] rounded-xl hover:bg-[#1A3A5C] transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
-          >
-            Preview Registration
-          </button>
         </div>
       </form>
 
@@ -277,9 +302,8 @@ export default function RegisterTab() {
         onConfirm={handleConfirm}
         action="Register Document"
         details={[
-          { label: 'Document', value: file?.name ?? '' },
-          { label: 'Owner', value: form.ownerName || 'Unknown' },
-          { label: 'Type', value: form.docType || 'Document' },
+          { label: 'Document', value: file?.name || 'Document' },
+          { label: 'Hash', value: hash },
         ]}
       />
     </div>

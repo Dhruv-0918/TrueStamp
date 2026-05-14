@@ -12,9 +12,16 @@ import {
   ExternalLink,
   Loader2,
   FileText,
+  ShieldCheck,
+  Calendar,
+  User,
+  Fingerprint
 } from 'lucide-react'
 import { computeSHA256, queryBlockchain, type BlockchainRecord } from '@/lib/mock-data'
 import confetti from 'canvas-confetti'
+import { Button } from '@/components/ui/button'
+import { motion, AnimatePresence } from 'framer-motion'
+import { cn } from '@/lib/utils'
 
 type VerifyState = 'idle' | 'hashing' | 'querying' | 'done'
 type ResultType = 'VALID' | 'TAMPERED' | 'NOT_FOUND'
@@ -70,7 +77,7 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
       const record = await queryBlockchain(hash)
 
       setActiveStep(2)
-      await new Promise((r) => setTimeout(r, 400))
+      await new Promise((r) => setTimeout(r, 600))
       setState('done')
 
       let resultType: ResultType
@@ -86,7 +93,12 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
 
       if (resultType === 'VALID') {
         setTimeout(() => {
-          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: ['#028090', '#1A3A5C', '#0A7A4B'] })
+          confetti({ 
+            particleCount: 100, 
+            spread: 90, 
+            origin: { y: 0.6 }, 
+            colors: ['#4F46E5', '#06B6D4', '#10B981'] 
+          })
         }, 200)
       }
     },
@@ -102,8 +114,9 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    maxFiles: 1,
     multiple: false,
-    noClick: state !== 'idle' && state !== 'done',
+    disabled: state !== 'idle',
   })
 
   const reset = () => {
@@ -122,256 +135,233 @@ export default function DropVerifier({ compact = false }: DropVerifierProps) {
     }
   }
 
-  const formatDate = (ts: number) =>
-    new Date(ts).toLocaleString('en-IN', {
-      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-    })
-
   return (
-    <div className="w-full space-y-4">
-      {/* Drop Zone */}
-      {(state === 'idle' || (state !== 'done' && !result)) && (
-        <div
-          {...getRootProps()}
-          className={`relative rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-200 ${
-            compact ? 'min-h-[180px]' : 'min-h-[260px]'
-          } flex flex-col items-center justify-center p-6 text-center ${
-            isDragActive
-              ? 'border-primary bg-primary/5 scale-[1.01]'
-              : state !== 'idle'
-              ? 'border-border bg-muted cursor-default'
-              : 'border-primary/40 bg-muted hover:border-primary hover:bg-primary/5'
-          }`}
-        >
-          <input {...getInputProps()} />
-
-          {state === 'idle' ? (
-            <>
-              <div
-                className={`${compact ? 'w-12 h-12' : 'w-16 h-16'} bg-primary/10 rounded-2xl flex items-center justify-center mb-4 float-anim`}
-              >
-                <Upload className={`${compact ? 'w-6 h-6' : 'w-8 h-8'} text-primary`} />
-              </div>
-              <p className={`font-semibold text-foreground ${compact ? 'text-sm' : 'text-base'}`}>
-                {isDragActive ? 'Release to verify' : 'Drop any document here to verify instantly'}
-              </p>
-              {!compact && (
-                <p className="text-sm text-muted-foreground mt-1">
-                  or <span className="text-primary underline underline-offset-2">click to browse</span>
-                </p>
-              )}
-              <p className="text-xs text-muted-foreground/70 mt-3">
-                Supports PDF, PNG, JPG, DOCX, and any file type
-              </p>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center border border-border">
-                  <FileText className="w-5 h-5 text-primary" />
+    <div className="w-full">
+      <AnimatePresence mode="wait">
+        {state === 'idle' && (
+          <div
+            key="idle"
+            {...getRootProps()}
+            className={cn(
+              "group relative cursor-pointer outline-none transition-all duration-300",
+              compact ? "p-6" : "p-12"
+            )}
+          >
+            <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            >
+            <input {...getInputProps()} />
+            <div className={cn(
+              "relative rounded-[2rem] border-2 border-dashed transition-all duration-300 flex flex-col items-center justify-center text-center",
+              isDragActive 
+                ? "border-primary bg-primary/5 scale-[0.99]" 
+                : "border-border hover:border-primary/50 bg-background/50",
+              compact ? "h-48" : "h-80"
+            )}>
+              <div className="space-y-6">
+                <div className="relative mx-auto w-20 h-20 bg-primary/10 rounded-[1.5rem] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Upload className="w-10 h-10 text-primary" />
+                  {isDragActive && (
+                    <motion.div 
+                      layoutId="pulse"
+                      className="absolute inset-0 rounded-[1.5rem] bg-primary/20 animate-ping" 
+                    />
+                  )}
                 </div>
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-foreground truncate max-w-[200px]">{file?.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {file ? (file.size / 1024).toFixed(1) + ' KB' : ''}
+                <div className="space-y-2 px-6">
+                  <h3 className="text-xl font-bold text-foreground">
+                    {isDragActive ? 'Drop it here' : 'Drop your document'}
+                  </h3>
+                  <p className="text-muted-foreground font-medium">
+                    or click to browse your files
                   </p>
                 </div>
               </div>
+            </div>
+            </motion.div>
+          </div>
+        )}
 
-              {/* Steps */}
-              <div className="w-full max-w-xs space-y-2">
-                {STEPS.map((step, idx) => {
-                  const isActive = idx === activeStep
-                  const isDone = idx < activeStep || (state === 'done' && idx <= 2)
-                  return (
-                    <div key={step.key} className="flex items-center gap-3">
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${
-                          isDone
-                            ? 'bg-[#0A7A4B] step-check'
-                            : isActive
-                            ? 'bg-primary'
-                            : 'bg-muted border border-border'
-                        }`}
-                      >
-                        {isDone ? (
-                          <CheckCircle2 className="w-4 h-4 text-white" />
-                        ) : isActive ? (
-                          <Loader2 className="w-3 h-3 text-primary-foreground animate-spin" />
-                        ) : (
-                          <span className="w-2 h-2 rounded-full bg-border" />
-                        )}
-                      </div>
-                      <p
-                        className={`text-xs font-medium ${
-                          isDone ? 'text-[#0A7A4B]' : isActive ? 'text-primary' : 'text-muted-foreground/50'
-                        }`}
-                      >
-                        {step.label}
-                      </p>
+        {(state === 'hashing' || state === 'querying') && (
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            className="p-12 flex flex-col items-center justify-center space-y-10 min-h-[400px]"
+          >
+            <div className="relative">
+              <div className="w-24 h-24 rounded-3xl bg-primary/10 flex items-center justify-center">
+                <Loader2 className="w-12 h-12 text-primary animate-spin" />
+              </div>
+              <div className="absolute -top-2 -right-2 w-8 h-8 bg-background border border-border rounded-full flex items-center justify-center shadow-lg">
+                <Fingerprint className="w-4 h-4 text-primary animate-pulse" />
+              </div>
+            </div>
+
+            <div className="space-y-6 w-full max-w-sm">
+              <div className="space-y-3">
+                {STEPS.map((step, i) => (
+                  <div key={step.key} className="flex items-center gap-3">
+                    <div className={cn(
+                      "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors duration-300",
+                      activeStep > i ? "bg-green-500 text-white" : 
+                      activeStep === i ? "bg-primary text-white" : "bg-muted text-muted-foreground"
+                    )}>
+                      {activeStep > i ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
                     </div>
-                  )
-                })}
-              </div>
-
-              {/* Hash preview while hashing */}
-              {hashPreview && (
-                <div className="mt-4 w-full max-w-sm bg-[#1A3A5C]/5 dark:bg-secondary rounded-lg px-3 py-2 overflow-hidden">
-                  <p className="text-[10px] text-primary font-mono break-all leading-relaxed">
-                    {hashPreview}
-                  </p>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Result */}
-      {result && (
-        <div className="slide-up">
-          {result.type === 'VALID' && result.record && (
-            <div className="rounded-2xl border-l-4 border-[#0A7A4B] bg-card valid-glow overflow-hidden">
-              <div className="px-6 py-4 bg-[#0A7A4B]/5 flex items-center gap-3 border-b border-[#0A7A4B]/20">
-                <CheckCircle2 className="w-6 h-6 text-[#0A7A4B] shrink-0" />
-                <div>
-                  <p className="font-bold text-[#0A7A4B] text-base">Document Verified — Authentic</p>
-                  <p className="text-xs text-muted-foreground">Blockchain record found on Polygon</p>
-                </div>
-                <span className="ml-auto px-3 py-1 bg-[#0A7A4B] text-white text-xs font-bold rounded-full">
-                  VALID
-                </span>
-              </div>
-              <div className="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                {[
-                  { label: 'Document ID', value: result.record.docId, mono: true },
-                  { label: 'Document Type', value: result.record.docType },
-                  { label: 'Issued By', value: result.record.issuer },
-                  { label: 'Issued To', value: result.record.owner },
-                  { label: 'Registration Date', value: formatDate(result.record.registeredAt) },
-                  { label: 'Blockchain Network', value: 'Polygon (Mumbai Testnet)' },
-                ].map((row) => (
-                  <div key={row.label}>
-                    <p className="text-muted-foreground text-xs mb-0.5">{row.label}</p>
-                    <p className={`font-semibold text-foreground break-all ${row.mono ? 'font-mono text-xs' : ''}`}>
-                      {row.value}
-                    </p>
+                    <span className={cn(
+                      "text-sm font-bold transition-colors duration-300",
+                      activeStep === i ? "text-foreground" : "text-muted-foreground"
+                    )}>
+                      {step.label}
+                    </span>
                   </div>
                 ))}
-                <div className="col-span-full">
-                  <p className="text-muted-foreground text-xs mb-1">Document Hash (SHA-256)</p>
-                  <div className="flex items-center gap-2 bg-[#1A3A5C] dark:bg-secondary rounded-xl px-4 py-2.5">
-                    <p className="font-mono text-[10px] text-primary break-all flex-1 leading-relaxed">
-                      {result.hash}
-                    </p>
-                    <button
-                      onClick={copyHash}
-                      className="shrink-0 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white dark:text-foreground transition-colors"
-                      title="Copy hash"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
+              </div>
+              
+              {hashPreview && (
+                <div className="bg-muted/50 p-4 rounded-xl border border-border/50 overflow-hidden">
+                  <p className="text-[10px] font-bold text-primary mb-2 uppercase tracking-widest">Generating Hash</p>
+                  <p className="font-mono text-[11px] break-all leading-relaxed text-muted-foreground/80">
+                    {hashPreview}
+                    <span className="inline-block w-1.5 h-3 bg-primary animate-pulse ml-1" />
+                  </p>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {state === 'done' && result && (
+          <motion.div
+            key="result"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-8 space-y-8"
+          >
+            <div className={cn(
+              "rounded-3xl p-8 flex flex-col items-center text-center gap-4 transition-all duration-500",
+              result.type === 'VALID' ? "bg-green-500/5 border border-green-500/20" : 
+              result.type === 'TAMPERED' ? "bg-red-500/5 border border-red-500/20" : 
+              "bg-amber-500/5 border border-amber-500/20"
+            )}>
+              <div className={cn(
+                "w-20 h-20 rounded-[1.5rem] flex items-center justify-center shadow-lg",
+                result.type === 'VALID' ? "bg-green-500 text-white" : 
+                result.type === 'TAMPERED' ? "bg-red-500 text-white" : 
+                "bg-amber-500 text-white"
+              )}>
+                {result.type === 'VALID' ? <CheckCircle2 className="w-10 h-10" /> : 
+                 result.type === 'TAMPERED' ? <XCircle className="w-10 h-10" /> : 
+                 <AlertTriangle className="w-10 h-10" />}
+              </div>
+              
+              <div className="space-y-2">
+                <h3 className="text-3xl font-black text-foreground tracking-tight">
+                  {result.type === 'VALID' ? 'Authentic' : 
+                   result.type === 'TAMPERED' ? 'Tampered' : 
+                   'Not Found'}
+                </h3>
+                <p className="text-muted-foreground font-medium max-w-md">
+                  {result.type === 'VALID' ? 'This document matches our blockchain registry exactly.' : 
+                   result.type === 'TAMPERED' ? 'The document has been modified after registration.' : 
+                   'No record found for this document on the blockchain.'}
+                </p>
+              </div>
+            </div>
+
+            {result.record && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="bg-muted/30 p-5 rounded-2xl border border-border/50 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <ShieldCheck className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Issuer</p>
+                      <p className="text-sm font-bold text-foreground">{result.record.issuer}</p>
+                    </div>
                   </div>
-                  {copied && <p className="text-xs text-[#0A7A4B] mt-1">Copied to clipboard</p>}
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Calendar className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Date</p>
+                      <p className="text-sm font-bold text-foreground">
+                        {new Date(result.record.registeredAt).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-muted/30 p-5 rounded-2xl border border-border/50 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <User className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Owner</p>
+                      <p className="text-sm font-bold text-foreground truncate w-32">{result.record.owner}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <FileText className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Doc Type</p>
+                      <p className="text-sm font-bold text-foreground">{result.record.docType}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="px-6 pb-4 flex gap-3 flex-wrap">
-                <a
-                  href={`https://mumbai.polygonscan.com/tx/${result.record.txHash}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-primary border border-primary rounded-xl hover:bg-primary hover:text-primary-foreground transition-all"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  View on Polygonscan
-                </a>
-                <button
-                  onClick={reset}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Verify Another
-                </button>
-              </div>
-            </div>
-          )}
+            )}
 
-          {result.type === 'TAMPERED' && (
-            <div className="rounded-2xl border-l-4 border-destructive bg-card shadow-lg overflow-hidden">
-              <div className="px-6 py-4 bg-destructive/5 flex items-center gap-3 border-b border-destructive/20">
-                <XCircle className="w-6 h-6 text-destructive shrink-0" />
-                <div>
-                  <p className="font-bold text-destructive text-base">Document Not Authentic — Tampered</p>
-                  <p className="text-xs text-muted-foreground">This document has been revoked or modified</p>
-                </div>
-                <span className="ml-auto px-3 py-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full">
-                  TAMPERED
-                </span>
-              </div>
-              <div className="px-6 py-4 space-y-3 text-sm">
-                <p className="text-muted-foreground leading-relaxed">
-                  The SHA-256 hash of this document matches a revoked record on the blockchain.
-                  This document was modified or revoked after issuance and cannot be considered authentic.
+            <div className="space-y-4">
+              <div className="bg-muted/50 p-4 rounded-2xl border border-border/50 relative group">
+                <p className="text-[10px] font-bold text-primary mb-2 uppercase tracking-widest">Cryptographic Hash (SHA-256)</p>
+                <p className="font-mono text-[11px] break-all leading-relaxed text-foreground/80 pr-10">
+                  {result.hash}
                 </p>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Computed Hash</p>
-                  <p className="font-mono text-xs text-destructive bg-destructive/5 rounded-lg px-3 py-2 break-all">
-                    {result.hash}
-                  </p>
-                </div>
-              </div>
-              <div className="px-6 pb-4 flex gap-3">
-                <button className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-destructive border border-destructive rounded-xl hover:bg-destructive hover:text-destructive-foreground transition-all">
-                  Report Suspicious Document
-                </button>
-                <button
-                  onClick={reset}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
+                <Button 
+                  variant="ghost" 
+                  size="icon-sm" 
+                  onClick={copyHash}
+                  className="absolute top-3 right-3 rounded-xl"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Verify Another
-                </button>
+                  {copied ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                </Button>
               </div>
-            </div>
-          )}
 
-          {result.type === 'NOT_FOUND' && (
-            <div className="rounded-2xl border-l-4 border-[#B45309] bg-card shadow-lg overflow-hidden">
-              <div className="px-6 py-4 bg-[#B45309]/5 flex items-center gap-3 border-b border-[#B45309]/20">
-                <AlertTriangle className="w-6 h-6 text-[#B45309] shrink-0" />
-                <div>
-                  <p className="font-bold text-[#B45309] text-base">Document Not Registered</p>
-                  <p className="text-xs text-muted-foreground">No blockchain record found</p>
-                </div>
-                <span className="ml-auto px-3 py-1 bg-[#B45309] text-white text-xs font-bold rounded-full">
-                  NOT FOUND
-                </span>
-              </div>
-              <div className="px-6 py-4 space-y-3 text-sm">
-                <p className="text-muted-foreground leading-relaxed">
-                  No blockchain record found for this document. It may be unregistered, issued by an
-                  unauthorized party, or entirely forged. Contact the issuing institution to verify.
-                </p>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Computed Hash</p>
-                  <p className="font-mono text-xs text-[#B45309] bg-[#B45309]/5 rounded-lg px-3 py-2 break-all">
-                    {result.hash}
-                  </p>
-                </div>
-              </div>
-              <div className="px-6 pb-4">
-                <button
-                  onClick={reset}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground border border-border rounded-xl hover:bg-muted transition-all"
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button 
+                  onClick={reset} 
+                  variant="outline" 
+                  className="flex-1 rounded-2xl h-12 font-bold"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Verify Another Document
-                </button>
+                  <RotateCcw className="w-4 h-4" />
+                  Verify Another
+                </Button>
+                {result.record && (
+                  <Button 
+                    className="flex-1 rounded-2xl h-12 font-bold group"
+                  >
+                    View on Explorer
+                    <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </Button>
+                )}
               </div>
             </div>
-          )}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

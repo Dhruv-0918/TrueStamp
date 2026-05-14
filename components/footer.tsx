@@ -1,46 +1,53 @@
 import Link from 'next/link'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck, Github, Twitter, Linkedin, Globe, Heart } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 export default function Footer() {
   return (
-    <footer className="bg-[#1A3A5C] dark:bg-card text-white dark:text-foreground border-t border-transparent dark:border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+    <footer className="bg-card text-foreground border-t border-border/50 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-20">
           {/* Brand */}
-          <div className="space-y-3">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-primary-foreground" />
+          <div className="md:col-span-4 space-y-6">
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20 group-hover:rotate-6 transition-transform">
+                <ShieldCheck className="w-6 h-6 text-primary-foreground" />
               </div>
-              <span className="font-bold text-xl">
+              <span className="font-bold text-2xl tracking-tight">
                 True<span className="text-primary">Stamp</span>
               </span>
             </Link>
-            <p className="text-[#C8D4E3] dark:text-muted-foreground text-sm leading-relaxed">
-              Cryptographic trust for a fraud-free India.
+            <p className="text-muted-foreground text-base leading-relaxed font-medium">
+              Revolutionizing document trust with cryptographic proof. 
+              Eliminating fraud one block at a time.
             </p>
-            <p className="text-xs text-[#C8D4E3]/60 dark:text-muted-foreground/60">
-              Built on Polygon &nbsp;|&nbsp; Secured by SHA-256 &nbsp;|&nbsp; Open Source
-            </p>
+            <div className="flex items-center gap-4">
+              {[Github, Twitter, Linkedin, Globe].map((Icon, i) => (
+                <Button key={i} variant="ghost" size="icon-sm" className="rounded-xl hover:bg-primary/5 hover:text-primary transition-all">
+                  <Icon className="w-5 h-5" />
+                </Button>
+              ))}
+            </div>
           </div>
 
           {/* Links */}
-          <div>
-            <h3 className="text-sm font-semibold text-[#C8D4E3] dark:text-muted-foreground uppercase tracking-wider mb-4">
-              Navigation
+          <div className="md:col-span-2 space-y-6">
+            <h3 className="text-sm font-black text-foreground uppercase tracking-[0.2em]">
+              Product
             </h3>
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               {[
-                { label: 'Home', href: '/' },
-                { label: 'Verify Document', href: '/verify' },
-                { label: 'Institution Login', href: '/dashboard/institution' },
-                { label: 'My Documents', href: '/dashboard/owner' },
-                { label: 'About', href: '/about' },
+                { label: 'Verify', href: '/verify' },
+                { label: 'Register', href: '/dashboard/institution' },
+                { label: 'Owner Portal', href: '/dashboard/owner' },
+                { label: 'API Docs', href: '#' },
               ].map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-sm text-[#C8D4E3]/80 dark:text-muted-foreground hover:text-primary transition-colors duration-150"
+                    className="text-sm text-muted-foreground hover:text-primary font-bold transition-all"
                   >
                     {link.label}
                   </Link>
@@ -49,44 +56,70 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Tech Stack */}
-          <div>
-            <h3 className="text-sm font-semibold text-[#C8D4E3] dark:text-muted-foreground uppercase tracking-wider mb-4">
-              Technology
+          <div className="md:col-span-2 space-y-6">
+            <h3 className="text-sm font-black text-foreground uppercase tracking-[0.2em]">
+              Company
             </h3>
-            <ul className="space-y-2 text-sm text-[#C8D4E3]/80 dark:text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                Polygon Mumbai Testnet
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                SHA-256 Browser Hashing
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                Solidity Smart Contracts
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                IPFS Metadata Storage
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                ERC-721 Document NFTs
-              </li>
+            <ul className="space-y-3">
+              {[
+                { label: 'About', href: '/about' },
+                { label: 'Careers', href: '#' },
+                { label: 'Privacy', href: '#' },
+                { label: 'Terms', href: '#' },
+              ].map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-muted-foreground hover:text-primary font-bold transition-all"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
+          </div>
+
+          {/* Newsletter/Status */}
+          <div className="md:col-span-4 space-y-6">
+            <h3 className="text-sm font-black text-foreground uppercase tracking-[0.2em]">
+              System Status
+            </h3>
+            <div className="bg-muted/50 rounded-2xl p-5 border border-border/50 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-muted-foreground uppercase">Polygon zkEVM</span>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-[10px] font-black text-green-500 uppercase">Operational</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-muted-foreground uppercase">IPFS Node</span>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-[10px] font-black text-green-500 uppercase">Operational</span>
+                </div>
+              </div>
+              <div className="pt-2">
+                <p className="text-[10px] text-muted-foreground/60 font-medium">
+                  Protocol Version: v1.0.4-stable
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-white/10 dark:border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#C8D4E3]/60 dark:text-muted-foreground/60">
-          <p>&copy; 2025 TrueStamp. All rights reserved. Submitted for BGI Hackathon 2026.</p>
-          <div className="flex gap-4">
-            <Link href="#" className="hover:text-primary transition-colors">Privacy Policy</Link>
-            <Link href="#" className="hover:text-primary transition-colors">Terms of Use</Link>
+        <div className="mt-20 pt-8 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-6 text-sm text-muted-foreground font-medium">
+          <div className="flex items-center gap-1">
+            <span>&copy; 2026 TrueStamp. Built with</span>
+            <Heart className="w-4 h-4 text-red-500 fill-red-500" />
+            <span>for India.</span>
           </div>
+          <p className="text-xs font-bold text-muted-foreground/40 uppercase tracking-widest">
+            BGI Hackathon Submission
+          </p>
         </div>
       </div>
     </footer>
   )
 }
+
